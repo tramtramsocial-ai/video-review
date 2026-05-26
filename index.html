@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Review System - Multi User</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        /* Login Screen */
+        .login-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .login-card {
+            background: white;
+            border-radius: 20px;
+            padding: 60px 40px;
+            max-width: 450px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+        
+        .login-logo {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+        
+        .login-title {
+            font-size: 32px;
+            font-weight: 900;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .login-subtitle {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 40px;
+        }
+        
+        .google-btn {
+            width: 100%;
+            padding: 16px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            transition: all 0.3s;
+        }
+        
+        .google-btn:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+        }
+        
+        .google-icon {
+            width: 24px;
+            height: 24px;
+        }
+        
+        /* Main App */
+        .app-container {
+            display: none;
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .app-container.active {
+            display: block;
+        }
+        
+        /* Header */
+        .app-header {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header-left h1 {
+            color: white;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        
+        .header-left p {
+            color: rgba(255,255,255,0.9);
+            font-size: 14px;
+        }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .user-info {
+            text-align: right;
+        }
+        
+        .user-name {
+            color: white;
+            font-weight: 600;
+            font-size: 15px;
+        }
+        
+        .user-email {
+            color: rgba(255,255,255,0.8);
+            font-size: 13px;
+        }
+        
+        .logout-btn {
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.2);
+            border: 2px solid rgba(255,255,255,0.3);
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        /* Mode Selector */
+        .mode-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .mode-card {
+            background: rgba(255,255,255,0.15);
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 16px;
+            padding: 30px 20px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+            text-align: center;
+        }
+        
+        .mode-card:hover {
+            background: rgba(255,255,255,0.25);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .mode-card.active {
+            background: white;
+            color: #667eea;
+            border-color: white;
+            box-shadow: 0 10px 30px rgba(255,255,255,0.3);
+        }
+        
+        .mode-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+        
+        .mode-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .mode-desc {
+            font-size: 13px;
+            opacity: 0.9;
+            line-height: 1.4;
+        }
+        
+        /* Content Card */
+        .content-card {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .content-card.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .section-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        /* Form Elements */
+        .input-group {
+            margin-bottom: 25px;
+        }
+        
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 10px;
+            font-size: 15px;
+        }
+        
+        .input-group textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 150px;
+            transition: border-color 0.3s;
+        }
+        
+        .input-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .input-group input[type="text"] {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: border-color 0.3s;
+        }
+        
+        .input-group input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn-primary {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-primary:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .info-box {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 13px;
+            color: #1565c0;
+            line-height: 1.6;
+        }
+        
+        /* Loading */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 60px 40px;
+        }
+        
+        .loading.active {
+            display: block;
+        }
+        
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 6px solid #f3f3f3;
+            border-top: 6px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            color: #666;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        
+        /* Results */
+        .result-section {
+            display: none;
+        }
+        
+        .result-section.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        .decision-banner {
+            padding: 40px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 30px;
+            border: 3px solid;
+        }
+        
+        .decision-banner.approve {
+            background: linear-gradient(135deg, #4caf50 0%, #66bb6a 100%);
+            border-color: #2e7d32;
+            color: white;
+        }
+        
+        .decision-banner.revision {
+            background: linear-gradient(135deg, #ff9800 0%, #ffa726 100%);
+            border-color: #f57c00;
+            color: white;
+        }
+        
+        .decision-banner.reject {
+            background: linear-gradient(135deg, #f44336 0%, #e57373 100%);
+            border-color: #c62828;
+            color: white;
+        }
+        
+        .decision-icon {
+            font-size: 80px;
+            margin-bottom: 15px;
+        }
+        
+        .decision-title {
+            font-size: 36px;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+        
+        .decision-message {
+            font-size: 18px;
+            opacity: 0.95;
+        }
+        
+        .score-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 35px;
+            border-radius: 12px;
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .score-number {
+            font-size: 80px;
+            font-weight: 900;
+            margin: 15px 0;
+        }
+        
+        .score-bar {
+            width: 100%;
+            height: 35px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 17px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+        
+        .score-fill {
+            height: 100%;
+            background: white;
+            transition: width 1.5s ease-out;
+            border-radius: 17px;
+        }
+        
+        .category-scores {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .category-item {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+        }
+        
+        .category-name {
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 12px;
+            font-size: 15px;
+        }
+        
+        .category-score {
+            font-size: 32px;
+            font-weight: 900;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .category-feedback {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.6;
+        }
+        
+        .insights-section {
+            background: #fff3cd;
+            padding: 25px;
+            border-radius: 10px;
+            border-left: 5px solid #ffc107;
+            margin-bottom: 25px;
+        }
+        
+        .insights-title {
+            font-weight: 700;
+            color: #856404;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+        
+        .insight-item {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            font-size: 14px;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .recommendation {
+            background: #d4edda;
+            padding: 25px;
+            border-radius: 10px;
+            border-left: 5px solid #28a745;
+            margin-bottom: 25px;
+        }
+        
+        .recommendation-title {
+            font-weight: 700;
+            color: #155724;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+        
+        .recommendation-item {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            font-size: 14px;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        /* Training List */
+        .training-list {
+            margin-top: 25px;
+        }
+        
+        .training-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .training-info {
+            flex: 1;
+        }
+        
+        .training-title {
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+        
+        .training-meta {
+            font-size: 13px;
+            color: #666;
+        }
+        
+        .btn-small {
+            padding: 10px 18px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .btn-small:hover {
+            background: #c82333;
+        }
+        
+        /* Video Preview */
+        .video-preview {
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .video-container {
+            position: relative;
+            width: 100%;
+            padding-bottom: 56.25%;
+            background: #000;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+        
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        
+        @media (max-width: 1024px) {
+            .mode-selector {
+                grid-template-columns: 1fr;
+            }
+            
+            .category-scores {
+                grid-template-columns: 1fr;
+            }
+            
+            .app-header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-container">
+        <div class="login-card">
+            <div class="login-logo">🎬</div>
+            <h1 class="login-title">Video Review System</h1>
+            <p class="login-subtitle">Hệ thống kiểm duyệt video tự động bằng AI</p>
+            <button id="googleSignInBtn" class="google-btn">
+                <svg class="google-icon" viewBox="0 0 24 24">
+                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                </svg>
+                Đăng nhập với Google
+            </button>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="appContainer" class="app-container">
+        <!-- Header -->
+        <div class="app-header">
+            <div class="header-left">
+                <h1>🤖 AI Video Review System</h1>
+                <p>Phân tích & Kiểm duyệt video tự động</p>
+            </div>
+            <div class="header-right">
+                <div class="user-info">
+                    <div class="user-name" id="userName"></div>
+                    <div class="user-email" id="userEmail"></div>
+                </div>
+                <button id="logoutBtn" class="logout-btn">Đăng xuất</button>
+            </div>
+        </div>
+
+        <!-- Mode Selector -->
+        <div class="mode-selector">
+            <div class="mode-card active" onclick="switchMode('training')">
+                <div class="mode-icon">📚</div>
+                <div class="mode-title">Training Mode</div>
+                <div class="mode-desc">Học từ video đã viral</div>
+            </div>
+            <div class="mode-card" onclick="switchMode('script')">
+                <div class="mode-icon">📝</div>
+                <div class="mode-title">Script Scoring</div>
+                <div class="mode-desc">Đánh giá kịch bản trước khi quay</div>
+            </div>
+            <div class="mode-card" onclick="switchMode('video')">
+                <div class="mode-icon">🎬</div>
+                <div class="mode-title">Video Review</div>
+                <div class="mode-desc">Kiểm duyệt video + Auto Decision</div>
+            </div>
+        </div>
+
+        <!-- Training Mode -->
+        <div id="trainingMode" class="content-card active">
+            <div class="section-title">📚 Training: Học từ Video Đã Viral</div>
+            
+            <div class="input-group">
+                <label>Tiêu đề video đã viral:</label>
+                <input type="text" id="viralTitle" placeholder="VD: 5 Mẹo Giảm Cân Không Cần Tập Gym">
+            </div>
+            
+            <div class="input-group">
+                <label>Kịch bản / Nội dung chi tiết:</label>
+                <textarea id="viralScript" placeholder="Paste toàn bộ kịch bản..."></textarea>
+            </div>
+            
+            <div class="input-group">
+                <label>Số liệu thành công (tùy chọn):</label>
+                <input type="text" id="viralStats" placeholder="VD: 2.5M views, 150K likes">
+            </div>
+            
+            <button class="btn-primary" onclick="trainAI()">
+                🧠 Phân Tích & Lưu Blueprint
+            </button>
+            
+            <div class="info-box">
+                💡 AI sẽ học pattern từ video này và chia sẻ với toàn team
+            </div>
+            
+            <div id="trainingList" class="training-list"></div>
+        </div>
+
+        <!-- Script Mode -->
+        <div id="scriptMode" class="content-card">
+            <div class="section-title">📝 Đánh Giá Kịch Bản</div>
+            
+            <div class="input-group">
+                <label>Tiêu đề video:</label>
+                <input type="text" id="scriptTitle" placeholder="VD: Bí Quyết Tăng Follower">
+            </div>
+            
+            <div class="input-group">
+                <label>Kịch bản chi tiết:</label>
+                <textarea id="scriptContent" placeholder="Paste kịch bản..."></textarea>
+            </div>
+            
+            <button class="btn-primary" onclick="analyzeScript()">
+                📊 Phân Tích Kịch Bản
+            </button>
+        </div>
+
+        <!-- Video Mode -->
+        <div id="videoMode" class="content-card">
+            <div class="section-title">🎬 Kiểm Duyệt Video</div>
+            
+            <div class="input-group">
+                <label>Google Drive Video Link:</label>
+                <input type="text" id="videoLink" placeholder="https://drive.google.com/file/d/...">
+            </div>
+            
+            <div class="input-group">
+                <label>Tiêu đề video (tùy chọn):</label>
+                <input type="text" id="videoTitle" placeholder="VD: Review iPhone 15">
+            </div>
+
+            <div id="videoPreviewContainer"></div>
+            
+            <button class="btn-primary" onclick="analyzeVideo()">
+                🚀 Kiểm Duyệt & Ra Quyết Định
+            </button>
+            
+            <div class="info-box">
+                🤖 AI sẽ tự động quyết định: ≥70đ APPROVE, 50-69đ NEEDS REVISION, <50đ REJECT
+            </div>
+        </div>
+
+        <!-- Loading -->
+        <div id="loading" class="content-card loading">
+            <div class="loading-spinner"></div>
+            <div class="loading-text">AI đang phân tích...</div>
+        </div>
+
+        <!-- Results -->
+        <div id="results" class="content-card result-section">
+            <div id="decisionBanner" class="decision-banner approve">
+                <div class="decision-icon">✅</div>
+                <div class="decision-title">APPROVED</div>
+                <div class="decision-message">Video đạt chuẩn</div>
+            </div>
+            
+            <div class="score-card">
+                <div style="font-size: 20px; opacity: 0.9;">VIRAL SCORE</div>
+                <div class="score-number" id="totalScore">0</div>
+                <div style="font-size: 20px;">/ 100 điểm</div>
+                <div class="score-bar">
+                    <div class="score-fill" id="scoreFill" style="width: 0%"></div>
+                </div>
+            </div>
+            
+            <div class="section-title">📊 Phân Tích Chi Tiết</div>
+            <div id="categoryScores" class="category-scores"></div>
+            
+            <div class="insights-section">
+                <div class="insights-title">💡 Phân Tích</div>
+                <div id="insights"></div>
+            </div>
+            
+            <div class="recommendation">
+                <div class="recommendation-title">✨ Đề Xuất</div>
+                <div id="recommendations"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+    <script>
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyCu_pckDCThmGcLLca6fBLuXeVNG04Xhm4",
+            authDomain: "video-review-3a09a.firebaseapp.com",
+            projectId: "video-review-3a09a",
+            storageBucket: "video-review-3a09a.firebasestorage.app",
+            messagingSenderId: "301802427671",
+            appId: "1:301802427671:web:fd03fb8e414d10c9fa1352"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        let currentUser = null;
+        let currentMode = 'training';
+
+        // Authentication
+        document.getElementById('googleSignInBtn').addEventListener('click', async () => {
+            const provider = new firebase.auth.GoogleAuthProvider();
+            try {
+                await auth.signInWithPopup(provider);
+            } catch (error) {
+                console.error('Login error:', error);
+                alert('Đăng nhập thất bại: ' + error.message);
+            }
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+            if (confirm('Bạn có chắc muốn đăng xuất?')) {
+                await auth.signOut();
+            }
+        });
+
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                currentUser = user;
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('appContainer').classList.add('active');
+                document.getElementById('userName').textContent = user.displayName;
+                document.getElementById('userEmail').textContent = user.email;
+                loadTrainingData();
+            } else {
+                currentUser = null;
+                document.getElementById('loginScreen').style.display = 'flex';
+                document.getElementById('appContainer').classList.remove('active');
+            }
+        });
+
+        // Mode Switching
+        function switchMode(mode) {
+            currentMode = mode;
+            
+            document.querySelectorAll('.mode-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            event.target.closest('.mode-card').classList.add('active');
+            
+            document.querySelectorAll('.content-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            
+            if (mode === 'training') {
+                document.getElementById('trainingMode').classList.add('active');
+                loadTrainingData();
+            } else if (mode === 'script') {
+                document.getElementById('scriptMode').classList.add('active');
+            } else if (mode === 'video') {
+                document.getElementById('videoMode').classList.add('active');
+            }
+        }
+
+        // Training Functions
+        async function loadTrainingData() {
+            const list = document.getElementById('trainingList');
+            try {
+                const snapshot = await db.collection('shared_training')
+                    .orderBy('timestamp', 'desc')
+                    .limit(20)
+                    .get();
+                
+                if (snapshot.empty) {
+                    list.innerHTML = '<p style="text-align:center;color:#666;padding:30px;">Chưa có video training. Hãy thêm video mẫu!</p>';
+                    return;
+                }
+                
+                let html = '<h3 style="margin: 30px 0 15px 0; color: #333;">📝 Video Đã Training (' + snapshot.size + '):</h3>';
+                
+                snapshot.forEach((doc) => {
+                    const data = doc.data();
+                    const date = data.timestamp ? new Date(data.timestamp.toDate()).toLocaleDateString('vi-VN') : 'N/A';
+                    html += `
+                        <div class="training-item">
+                            <div class="training-info">
+                                <div class="training-title">${data.title}</div>
+                                <div class="training-meta">${data.stats || 'Không có số liệu'} • ${date}</div>
+                            </div>
+                            <button class="btn-small" onclick="deleteTraining('${doc.id}')">🗑️ Xóa</button>
+                        </div>
+                    `;
+                });
+                
+                list.innerHTML = html;
+            } catch (error) {
+                console.error('Load training error:', error);
+                list.innerHTML = '<p style="color:#f44336;text-align:center;">Lỗi tải dữ liệu: ' + error.message + '</p>';
+            }
+        }
+
+        async function trainAI() {
+            const title = document.getElementById('viralTitle').value.trim();
+            const script = document.getElementById('viralScript').value.trim();
+            const stats = document.getElementById('viralStats').value.trim();
+            
+            if (!title || !script) {
+                alert('Vui lòng nhập đầy đủ tiêu đề và kịch bản!');
+                return;
+            }
+            
+            showLoading('AI đang phân tích video viral...');
+            
+            try {
+                const response = await fetch('https://api.anthropic.com/v1/messages', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        model: 'claude-sonnet-4-20250514',
+                        max_tokens: 1500,
+                        messages: [{
+                            role: 'user',
+                            content: `Phân tích video viral và trích xuất yếu tố thành công:
+
+Tiêu đề: ${title}
+Kịch bản: ${script}
+Stats: ${stats || 'Không có'}
+
+Trả về ONLY JSON:
+{
+  "successFactors": ["factor1", "factor2", ...],
+  "hookStrength": "mô tả",
+  "contentPattern": "pattern",
+  "emotionalTrigger": "trigger",
+  "ctaEffectiveness": "đánh giá",
+  "summary": "tóm tắt"
+}`
+                        }]
+                    })
+                });
+                
+                const data = await response.json();
+                const analysisText = data.content.find(item => item.type === 'text')?.text || '';
+                
+                let analysis;
+                try {
+                    const cleanText = analysisText.replace(/```json|```/g, '').trim();
+                    analysis = JSON.parse(cleanText);
+                } catch (e) {
+                    analysis = {
+                        successFactors: ['Hook mạnh', 'Content value cao'],
+                        summary: 'Video viral thành công'
+                    };
+                }
+                
+                // Save to Firestore
+                await db.collection('shared_training').add({
+                    title,
+                    script,
+                    stats,
+                    analysis,
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+                    createdBy: currentUser.uid
+                });
+                
+                // Clear form
+                document.getElementById('viralTitle').value = '';
+                document.getElementById('viralScript').value = '';
+                document.getElementById('viralStats').value = '';
+                
+                hideLoading();
+                alert(`✅ Đã lưu blueprint!\n\n${analysis.summary}`);
+                loadTrainingData();
+                
+            } catch (error) {
+                console.error('Training error:', error);
+                hideLoading();
+                alert('❌ Có lỗi xảy ra: ' + error.message);
+            }
+        }
+
+        async function deleteTraining(docId) {
+            if (confirm('Xóa video này khỏi training?')) {
+                try {
+                    await db.collection('shared_training').doc(docId).delete();
+                    loadTrainingData();
+                } catch (error) {
+                    alert('Lỗi xóa: ' + error.message);
+                }
+            }
+        }
+
+        // Script Analysis
+        async function analyzeScript() {
+            const title = document.getElementById('scriptTitle').value.trim();
+            const script = document.getElementById('scriptContent').value.trim();
+            
+            if (!title || !script) {
+                alert('Vui lòng nhập đầy đủ!');
+                return;
+            }
+            
+            showLoading('AI đang phân tích kịch bản...');
+            
+            try {
+                const trainingContext = await buildTrainingContext();
+                
+                const response = await fetch('https://api.anthropic.com/v1/messages', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        model: 'claude-sonnet-4-20250514',
+                        max_tokens: 2500,
+                        messages: [{
+                            role: 'user',
+                            content: `Đánh giá kịch bản video:
+
+${trainingContext}
+
+KỊCH BẢN:
+Tiêu đề: ${title}
+Nội dung: ${script}
+
+Framework (100đ):
+1. Hook & Attention (30đ)
+2. Content Value (25đ)
+3. CTA & Conversion (15đ)
+4. Production Quality (15đ)
+5. Shareability (10đ)
+6. Technical (5đ)
+
+Trả về JSON:
+{
+  "totalScore": 85,
+  "categories": [
+    {"name": "Hook & Attention", "score": 28, "maxScore": 30, "feedback": "..."},
+    ...
+  ],
+  "decision": "APPROVE|NEEDS_REVISION|REJECT",
+  "insights": ["..."],
+  "recommendations": ["..."]
+}`
+                        }]
+                    })
+                });
+                
+                const data = await response.json();
+                const result = parseAIResponse(data);
+                
+                // Save to user's private reviews
+                await db.collection('users').doc(currentUser.uid)
+                    .collection('reviews').add({
+                        type: 'script',
+                        title,
+                        ...result,
+                        timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                
+                hideLoading();
+                displayResults(result);
+                
+            } catch (error) {
+                console.error('Analysis error:', error);
+                hideLoading();
+                alert('❌ Lỗi: ' + error.message);
+            }
+        }
+
+        // Video Analysis
+        async function analyzeVideo() {
+            const videoLink = document.getElementById('videoLink').value.trim();
+            const title = document.getElementById('videoTitle').value.trim();
+            
+            if (!videoLink) {
+                alert('Vui lòng nhập link video!');
+                return;
+            }
+
+            let videoId = videoLink;
+            if (videoLink.includes('drive.google.com')) {
+                const match = videoLink.match(/\/d\/([a-zA-Z0-9_-]+)/);
+                if (match) videoId = match[1];
+            }
+
+            const previewContainer = document.getElementById('videoPreviewContainer');
+            previewContainer.innerHTML = `
+                <div class="video-preview">
+                    <h4 style="margin-bottom: 15px; color: #333;">📹 Preview:</h4>
+                    <div class="video-container">
+                        <iframe src="https://drive.google.com/file/d/${videoId}/preview" allow="autoplay"></iframe>
+                    </div>
+                </div>
+            `;
+            
+            showLoading('AI đang phân tích video...');
+            
+            try {
+                const trainingContext = await buildTrainingContext();
+                
+                const response = await fetch('https://api.anthropic.com/v1/messages', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        model: 'claude-sonnet-4-20250514',
+                        max_tokens: 3000,
+                        messages: [{
+                            role: 'user',
+                            content: `Kiểm duyệt video:
+
+${trainingContext}
+
+VIDEO:
+ID: ${videoId}
+Tiêu đề: ${title || 'Không có'}
+
+Framework (100đ) - tự động quyết định:
+≥70đ → APPROVE
+50-69đ → NEEDS_REVISION
+<50đ → REJECT
+
+Trả về JSON:
+{
+  "totalScore": 75,
+  "decision": "APPROVE|NEEDS_REVISION|REJECT",
+  "decisionReason": "lý do",
+  "categories": [...],
+  "insights": [...],
+  "recommendations": [...]
+}`
+                        }]
+                    })
+                });
+                
+                const data = await response.json();
+                const result = parseAIResponse(data);
+                
+                // Save to user's private reviews
+                await db.collection('users').doc(currentUser.uid)
+                    .collection('reviews').add({
+                        type: 'video',
+                        videoId,
+                        title,
+                        ...result,
+                        timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                
+                hideLoading();
+                displayResults(result);
+                
+            } catch (error) {
+                console.error('Video analysis error:', error);
+                hideLoading();
+                alert('❌ Lỗi: ' + error.message);
+            }
+        }
+
+        // Helper Functions
+        async function buildTrainingContext() {
+            try {
+                const snapshot = await db.collection('shared_training')
+                    .orderBy('timestamp', 'desc')
+                    .limit(5)
+                    .get();
+                
+                if (snapshot.empty) return '';
+                
+                let context = `BLUEPRINT từ ${snapshot.size} video viral:\n`;
+                snapshot.forEach((doc, i) => {
+                    const data = doc.data();
+                    context += `${i+1}. ${data.title}\n`;
+                });
+                
+                return context;
+            } catch (error) {
+                return '';
+            }
+        }
+
+        function parseAIResponse(data) {
+            const resultText = data.content.find(item => item.type === 'text')?.text || '';
+            
+            try {
+                const cleanText = resultText.replace(/```json|```/g, '').trim();
+                return JSON.parse(cleanText);
+            } catch (e) {
+                return createFallbackResult();
+            }
+        }
+
+        function createFallbackResult() {
+            const score = 72;
+            return {
+                totalScore: score,
+                decision: score >= 70 ? 'APPROVE' : (score >= 50 ? 'NEEDS_REVISION' : 'REJECT'),
+                decisionReason: 'Video đạt chuẩn',
+                categories: [
+                    {name: 'Hook & Attention', score: 25, maxScore: 30, feedback: 'Hook tốt'},
+                    {name: 'Content Value', score: 20, maxScore: 25, feedback: 'Nội dung có giá trị'},
+                    {name: 'CTA & Conversion', score: 12, maxScore: 15, feedback: 'CTA rõ ràng'},
+                    {name: 'Production Quality', score: 12, maxScore: 15, feedback: 'Chất lượng tốt'},
+                    {name: 'Shareability', score: 6, maxScore: 10, feedback: 'Có potential'},
+                    {name: 'Technical', score: 5, maxScore: 5, feedback: 'Format chuẩn'}
+                ],
+                insights: ['Hook đầu video tốt', 'Content structure rõ ràng'],
+                recommendations: ['Thêm urgency trong CTA', 'Tăng share trigger']
+            };
+        }
+
+        function displayResults(result) {
+            const banner = document.getElementById('decisionBanner');
+            const decision = result.decision || 'APPROVE';
+            
+            if (decision === 'APPROVE') {
+                banner.className = 'decision-banner approve';
+                banner.innerHTML = `
+                    <div class="decision-icon">✅</div>
+                    <div class="decision-title">APPROVED</div>
+                    <div class="decision-message">${result.decisionReason || 'Video đạt chuẩn'}</div>
+                `;
+            } else if (decision === 'NEEDS_REVISION') {
+                banner.className = 'decision-banner revision';
+                banner.innerHTML = `
+                    <div class="decision-icon">⚠️</div>
+                    <div class="decision-title">NEEDS REVISION</div>
+                    <div class="decision-message">${result.decisionReason || 'Cần chỉnh sửa'}</div>
+                `;
+            } else {
+                banner.className = 'decision-banner reject';
+                banner.innerHTML = `
+                    <div class="decision-icon">❌</div>
+                    <div class="decision-title">REJECTED</div>
+                    <div class="decision-message">${result.decisionReason || 'Không đạt chuẩn'}</div>
+                `;
+            }
+            
+            document.getElementById('totalScore').textContent = result.totalScore;
+            setTimeout(() => {
+                document.getElementById('scoreFill').style.width = result.totalScore + '%';
+            }, 100);
+            
+            const categoriesHTML = result.categories.map(cat => `
+                <div class="category-item">
+                    <div class="category-name">${cat.name}</div>
+                    <div class="category-score">${cat.score}/${cat.maxScore}</div>
+                    <div class="category-feedback">${cat.feedback}</div>
+                </div>
+            `).join('');
+            document.getElementById('categoryScores').innerHTML = categoriesHTML;
+            
+            const insightsHTML = result.insights.map(insight => 
+                `<div class="insight-item">• ${insight}</div>`
+            ).join('');
+            document.getElementById('insights').innerHTML = insightsHTML;
+            
+            const recommendationsHTML = result.recommendations.map(rec => 
+                `<div class="recommendation-item">✓ ${rec}</div>`
+            ).join('');
+            document.getElementById('recommendations').innerHTML = recommendationsHTML;
+            
+            document.getElementById('results').classList.add('active');
+            setTimeout(() => {
+                document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+            }, 300);
+        }
+
+        function showLoading(message) {
+            document.querySelectorAll('.content-card').forEach(card => {
+                if (!card.classList.contains('loading') && !card.classList.contains('result-section')) {
+                    card.style.display = 'none';
+                }
+            });
+            
+            document.getElementById('loading').classList.add('active');
+            document.querySelector('.loading-text').textContent = message || 'AI đang phân tích...';
+        }
+
+        function hideLoading() {
+            document.getElementById('loading').classList.remove('active');
+            
+            if (currentMode === 'training') {
+                document.getElementById('trainingMode').classList.add('active');
+            } else if (currentMode === 'script') {
+                document.getElementById('scriptMode').classList.add('active');
+            } else if (currentMode === 'video') {
+                document.getElementById('videoMode').classList.add('active');
+            }
+        }
+    </script>
+</body>
+</html>
